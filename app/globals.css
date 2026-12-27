@@ -1,0 +1,97 @@
+@import "tailwindcss";
+
+@theme {
+  --color-ink: #050708;
+  --color-surface: #0b1114;
+  --color-cyan: #00e5ff;
+  --color-gold: #fde068;
+  --color-muted: #94a3b8;
+  --font-sans: "Hind Siliguri", system-ui, sans-serif;
+  --font-display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+}
+
+@layer base {
+  html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+  body { @apply bg-ink font-sans text-white antialiased; overflow-x: clip; }
+  :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 2px; }
+}
+
+@layer components {
+  .section { @apply mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 md:py-24; }
+  .glass {
+    border: 1px solid rgb(0 229 255 / 0.2);
+    background:
+      radial-gradient(120px 90px at 0 0, rgb(0 229 255 / 0.12), transparent 70%),
+      rgb(11 17 20 / 0.82);
+    backdrop-filter: blur(12px);
+  }
+}
+
+@utility pb-safe {
+  padding-bottom: max(0.75rem, env(safe-area-inset-bottom));
+}
+@utility no-scrollbar {
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+}
+
+/* Hero */
+.hero-glow {
+  position: absolute;
+  left: 50%; top: 40%;
+  width: min(900px, 140vw); aspect-ratio: 1;
+  translate: -50% -50%;
+  background: radial-gradient(closest-side, rgb(0 229 255 / 0.16), transparent);
+  animation: breathe 7s ease-in-out infinite;
+}
+.trace { stroke: rgb(0 229 255 / 0.45); stroke-width: 2; stroke-dasharray: 1; animation: draw 1.4s ease-out both; }
+.pulse { stroke: #aef6ff; stroke-width: 3; stroke-linecap: round; stroke-dasharray: 0.12 2; stroke-dashoffset: 0.12; animation: travel 4.5s linear infinite; }
+.pad { fill: #00e5ff; animation: appear 0.4s 1.2s both; }
+.rise { animation: rise 0.6s ease-out both; }
+.float { animation: float 6s ease-in-out infinite; }
+.sheen {
+  background: linear-gradient(100deg, #fde068 38%, #fffbe6 50%, #f5d061 62%) 100% 0 / 250% 100%;
+  background-clip: text;
+  color: transparent;
+}
+h1.sheen { animation: rise 0.6s ease-out both, sheen 6s 1s ease-in-out infinite; }
+
+@keyframes breathe { 50% { opacity: 0.6; scale: 1.08; } }
+@keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+@keyframes travel { from { stroke-dashoffset: 0.12; } 60%, to { stroke-dashoffset: -1; } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes float { 50% { transform: translateY(-8px); } }
+@keyframes sheen { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+
+/* Reviews marquee: the track holds four copies, so one copy is 25%. */
+.marquee-track { animation: marquee 40s linear infinite; }
+.marquee-reverse { animation-direction: reverse; }
+.marquee:hover .marquee-track, .marquee:focus-within .marquee-track { animation-play-state: paused; }
+@keyframes marquee { to { transform: translateX(-25%); } }
+
+/* Map placeholder grid */
+.map-placeholder {
+  background-color: var(--color-surface);
+  background-image:
+    linear-gradient(rgb(0 229 255 / 0.08) 1px, transparent 1px),
+    linear-gradient(90deg, rgb(0 229 255 / 0.08) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+/* Sheet and accordion */
+.sheet-panel[data-state="open"] { animation: slide-in 0.25s ease-out; }
+.sheet-panel[data-state="closed"] { animation: slide-out 0.2s ease-in; }
+.sheet-overlay[data-state="open"] { animation: appear 0.25s; }
+.accordion-content[data-state="open"] { animation: acc-down 0.2s ease-out; }
+.accordion-content[data-state="closed"] { animation: acc-up 0.2s ease-out; }
+@keyframes slide-in { from { transform: translateX(100%); } }
+@keyframes slide-out { to { transform: translateX(100%); } }
+@keyframes acc-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
+@keyframes acc-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+  .pulse { display: none; }
+}
