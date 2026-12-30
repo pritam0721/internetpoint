@@ -1,0 +1,44 @@
+[
+  {
+    "id": "pan-dob-proof",
+    "category": "notice",
+    "title": { "en": "PAN: bring a separate date of birth proof", "bn": "প্যান: জন্মতারিখের আলাদা প্রমাণ আনুন" },
+    "body": {
+      "en": "Since 1 April 2026, Aadhaar is not accepted as date of birth proof for PAN. Bring a birth certificate, Class 10 certificate or passport too.",
+      "bn": "১ এপ্রিল ২০২৬ থেকে প্যানের জন্য জন্মতারিখের প্রমাণ হিসেবে আধার গ্রহণ করা হয় না। সঙ্গে জন্ম শংসাপত্র, মাধ্যমিকের শংসাপত্র বা পাসপোর্ট আনুন।"
+    },
+    "publishedAt": "2026-12-29T10:00:00+05:30",
+    "published": true,
+    "ticker": true,
+    "serviceId": "pan-card"
+  },
+  {
+    "id": "mug-printing",
+    "category": "announcement",
+    "title": { "en": "Custom mug printing", "bn": "কাস্টম মগ প্রিন্টিং" },
+    "body": { "en": "Send us a photo or message and get it printed on a mug.", "bn": "ছবি বা বার্তা পাঠান, মগে ছাপিয়ে নিন।" },
+    "publishedAt": "2026-12-29T09:00:00+05:30",
+    "published": true,
+    "ticker": true,
+    "serviceId": "mug-printing"
+  },
+  {
+    "id": "back-cover-printing",
+    "category": "announcement",
+    "title": { "en": "Phone back cover printing", "bn": "ফোনের ব্যাক কভার প্রিন্টিং" },
+    "body": { "en": "Tell us your phone model and send your photo.", "bn": "ফোনের মডেল জানান ও আপনার ছবি পাঠান।" },
+    "publishedAt": "2026-12-29T08:00:00+05:30",
+    "published": true,
+    "ticker": true,
+    "serviceId": "back-cover-printing"
+  },
+  {
+    "id": "draft-hours",
+    "category": "hours",
+    "title": { "en": "Open every day", "bn": "প্রতিদিন খোলা" },
+    "body": { "en": "8:00 AM to 10:30 PM.", "bn": "সকাল ৮টা থেকে রাত ১০টা ৩০।" },
+    "publishedAt": "2026-12-29T07:00:00+05:30",
+    "published": false,
+    "ticker": false
+  }
+]

@@ -1,12 +1,20 @@
 import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import "@fontsource/fira-sans-extra-condensed/latin-800.css";
-import "@fontsource/hind-siliguri/latin-400.css";
-import "@fontsource/hind-siliguri/latin-500.css";
-import "@fontsource/hind-siliguri/latin-600.css";
-import "@fontsource/hind-siliguri/latin-700.css";
+// Each file loads Bengali or Latin glyphs only when the page actually uses them.
+import "@fontsource/hind-siliguri/400.css";
+import "@fontsource/hind-siliguri/500.css";
+import "@fontsource/hind-siliguri/600.css";
+import "@fontsource/hind-siliguri/700.css";
+import "@fontsource-variable/anek-bangla/wdth.css";
 import "./globals.css";
 import { business } from "@/data/content";
+import { DetailProvider } from "@/components/Detail";
+import { Footer } from "@/components/Footer";
+import { LanguageProvider, langBootScript } from "@/components/Language";
+import { MobileActionBar } from "@/components/MobileActionBar";
+import { MotionProvider } from "@/components/Motion";
+import { Navbar } from "@/components/Navbar";
 
 const title = "Internet Point, Baral Villa | Hasnabad-Taki Digital Service Center";
 const description =
@@ -39,9 +47,21 @@ const jsonLd = {
 
 export default function RootLayout({ children }: { children: ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: langBootScript }} />
+      </head>
       <body>
-        {children}
+        <LanguageProvider>
+          <MotionProvider>
+            <DetailProvider>
+              <Navbar />
+              <main>{children}</main>
+              <Footer />
+              <MobileActionBar />
+            </DetailProvider>
+          </MotionProvider>
+        </LanguageProvider>
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
       </body>
     </html>

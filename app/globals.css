@@ -7,7 +7,8 @@
   --color-gold: #fde068;
   --color-muted: #94a3b8;
   --font-sans: "Hind Siliguri", system-ui, sans-serif;
-  --font-display: "Fira Sans Extra Condensed", "Arial Narrow", sans-serif;
+  /* Latin comes from Fira; Bengali falls through to Anek Bangla. */
+  --font-display: "Fira Sans Extra Condensed", "Anek Bangla Variable", "Arial Narrow", sans-serif;
 }
 
 @layer base {
@@ -18,6 +19,14 @@
 
 @layer components {
   .section { @apply mx-auto max-w-6xl scroll-mt-16 px-4 py-16 sm:px-6 md:py-24; }
+  .display { font-family: var(--font-display); line-height: 1.02; overflow-wrap: break-word; }
+  .section-head { border-bottom: 1px solid; border-image: linear-gradient(90deg, #fde068 0 4rem, rgb(255 255 255 / 0.12) 4rem) 1; }
+  .field {
+    width: 100%; min-height: 3rem; border-radius: 0.9rem; padding-inline: 1rem; font-size: 1rem;
+    border: 1px solid rgb(0 229 255 / 0.28); background: #070c0e; outline: none;
+  }
+  .field:focus { border-color: #00e5ff; box-shadow: 0 0 0 3px rgb(0 229 255 / 0.2); }
+  .field[aria-invalid="true"] { border-color: #ffb4a9; }
   .glass {
     border: 1px solid rgb(0 229 255 / 0.2);
     background:
@@ -49,12 +58,6 @@
 .pad { fill: #00e5ff; animation: appear 0.4s 1.2s both; }
 .rise { animation: rise 0.6s ease-out both; }
 .float { animation: float 6s ease-in-out infinite; }
-.sheen {
-  background: linear-gradient(100deg, #fde068 38%, #fffbe6 50%, #f5d061 62%) 100% 0 / 250% 100%;
-  background-clip: text;
-  color: transparent;
-}
-h1.sheen { animation: rise 0.6s ease-out both, sheen 6s 1s ease-in-out infinite; }
 
 @keyframes breathe { 50% { opacity: 0.6; scale: 1.08; } }
 @keyframes draw { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
@@ -62,7 +65,43 @@ h1.sheen { animation: rise 0.6s ease-out both, sheen 6s 1s ease-in-out infinite;
 @keyframes appear { from { opacity: 0; } }
 @keyframes rise { from { opacity: 0; transform: translateY(16px); } }
 @keyframes float { 50% { transform: translateY(-8px); } }
-@keyframes sheen { 0% { background-position: 100% 0; } 60%, 100% { background-position: 0 0; } }
+
+/* Bengali vowel signs sit above and below the line, so give it room and never track it. */
+:lang(bn) .display, :lang(bn).display { line-height: 1.3; font-stretch: 90%; }
+:lang(bn) { letter-spacing: 0; }
+.footer-tagline { text-transform: uppercase; letter-spacing: 0.18em; }
+:lang(bn) .footer-tagline { letter-spacing: 0; }
+html.lang-pending body { opacity: 0; animation: unhide 0s 2.5s forwards; }
+@keyframes unhide { to { opacity: 1; } }
+
+/* Wordmark: each letter rises out of its line, then a glint runs along the name. */
+.letter { display: inline-block; animation: letter-up 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) calc(var(--i) * 45ms) both; }
+.letter > span {
+  display: inline-block;
+  background: linear-gradient(180deg, #fff6c9 8%, #fde068 48%, #e5b646 92%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+  animation: glint 6s ease-in-out calc(1.6s + var(--i) * 80ms) infinite;
+}
+@keyframes letter-up { from { transform: translateY(105%); } }
+@keyframes glint { 0%, 14%, 100% { filter: brightness(1); } 7% { filter: brightness(1.55) saturate(0.6); } }
+
+/* 3D stage */
+.stage-ring {
+  position: absolute; inset: 4% 12.5%; border-radius: 50%;
+  background: conic-gradient(from 0deg, transparent, rgb(0 229 255 / 0.7), transparent 35%, transparent 55%, rgb(253 224 104 / 0.6), transparent 85%);
+  -webkit-mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  mask: radial-gradient(closest-side, transparent calc(100% - 2px), #000 calc(100% - 1px));
+  animation: spin 14s linear infinite;
+}
+.stage-floor { position: absolute; left: 8%; right: 8%; bottom: 3%; height: 18%; background: radial-gradient(closest-side, rgb(0 229 255 / 0.3), transparent); }
+.spot-gold { background: radial-gradient(75% 70% at 50% 55%, rgb(253 224 104 / 0.22), transparent), #080d0f; }
+.spot-cyan { background: radial-gradient(75% 70% at 50% 55%, rgb(0 229 255 / 0.22), transparent), #080d0f; }
+@keyframes spin { to { rotate: 360deg; } }
+
+.ticker-in { animation: rise 0.45s ease-out both; }
+.pop { animation: pop 0.3s ease-out both; }
+@keyframes pop { from { opacity: 0; scale: 0.97; } }
+.update-card:target { border-color: #fde068; }
 
 /* Reviews marquee: the track holds four copies, so one copy is 25%. */
 .marquee-track { animation: marquee 40s linear infinite; }
@@ -79,19 +118,25 @@ h1.sheen { animation: rise 0.6s ease-out both, sheen 6s 1s ease-in-out infinite;
   background-size: 32px 32px;
 }
 
-/* Sheet and accordion */
-.sheet-panel[data-state="open"] { animation: slide-in 0.25s ease-out; }
-.sheet-panel[data-state="closed"] { animation: slide-out 0.2s ease-in; }
+/* Sheet and dialog */
+.sheet-bottom[data-state="open"] { animation: slide-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.sheet-bottom[data-state="closed"] { animation: slide-down 0.2s ease-in; }
+.dialog-panel[data-state="open"] { animation: slide-up 0.3s cubic-bezier(0.2, 0.8, 0.2, 1); }
+.dialog-panel[data-state="closed"] { animation: slide-down 0.2s ease-in; }
+.sheet-overlay[data-state="closed"] { animation: fade-out 0.2s; }
+@media (min-width: 40rem) {
+  .dialog-panel[data-state="open"] { animation: pop 0.25s ease-out; }
+  .dialog-panel[data-state="closed"] { animation: fade-out 0.15s; }
+}
 .sheet-overlay[data-state="open"] { animation: appear 0.25s; }
-.accordion-content[data-state="open"] { animation: acc-down 0.2s ease-out; }
-.accordion-content[data-state="closed"] { animation: acc-up 0.2s ease-out; }
-@keyframes slide-in { from { transform: translateX(100%); } }
-@keyframes slide-out { to { transform: translateX(100%); } }
-@keyframes acc-down { from { height: 0; } to { height: var(--radix-accordion-content-height); } }
-@keyframes acc-up { from { height: var(--radix-accordion-content-height); } to { height: 0; } }
+@keyframes slide-up { from { transform: translateY(100%); } }
+@keyframes slide-down { to { transform: translateY(100%); } }
+@keyframes fade-out { to { opacity: 0; } }
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
-  .pulse { display: none; }
+  .pulse, .stage-ring { display: none; }
+  /* The language safety timeout must not be shortened. */
+  html.lang-pending body { animation-delay: 2.5s !important; }
 }
