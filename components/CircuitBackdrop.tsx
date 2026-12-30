@@ -31,8 +31,8 @@ export function CircuitBackdrop() {
   return (
     <div className="pointer-events-none absolute inset-0 overflow-hidden" aria-hidden>
       <div className="hero-glow" />
-      <Corner className={`${size} left-0 opacity-40 md:opacity-70`} />
-      <Corner className={`${size} right-0 -scale-x-100 opacity-40 md:opacity-70`} />
+      <Corner className={`${size} left-0 opacity-40 md:opacity-70 lg:opacity-30`} />
+      <Corner className={`${size} right-0 -scale-x-100 opacity-40 md:opacity-70 lg:opacity-30`} />
     </div>
   );
 }

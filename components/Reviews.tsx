@@ -1,14 +1,18 @@
+"use client";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Card } from "@/components/ui/card";
+import { useLang } from "@/components/Language";
 import { Reveal } from "@/components/Motion";
 import { Stars } from "@/components/Stars";
 import { maps, moreReviews, rating, reviews, type Review } from "@/data/content";
+import { ui } from "@/data/ui";
 import { cn } from "@/lib/utils";
 
 const initials = (name: string) => name.split(" ").map((p) => p[0]).slice(0, 2).join("");
 
 function ReviewCard({ review, className }: { review: Review; className?: string }) {
+  const { t } = useLang();
   return (
     <Card className={cn("flex flex-col gap-3 p-5", className)}>
       <div className="flex items-center gap-3">
@@ -17,14 +21,14 @@ function ReviewCard({ review, className }: { review: Review; className?: string 
         </Avatar>
         <div className="min-w-0">
           <p className="leading-tight font-semibold">{review.name}</p>
-          <p className="text-sm text-muted">{review.meta}</p>
+          <p className="text-sm text-muted">{t(review.meta)}</p>
         </div>
       </div>
       <div className="flex items-center justify-between gap-2">
         <Stars />
-        {review.localGuide && <Badge className="py-0.5 text-xs">Local Guide</Badge>}
+        {review.localGuide && <Badge className="py-0.5 text-xs">{t(ui.localGuide)}</Badge>}
       </div>
-      <blockquote className="leading-relaxed text-white/90">“{review.text}”</blockquote>
+      <blockquote lang="en" className="leading-relaxed text-white/90">“{review.text}”</blockquote>
     </Card>
   );
 }
@@ -49,23 +53,24 @@ function MarqueeRow({ items, reverse }: { items: Review[]; reverse?: boolean }) 
 }
 
 export function Reviews() {
+  const { t, num } = useLang();
   return (
-    <section id="reviews" className="scroll-mt-16 py-16 md:py-24">
+    <div className="mt-20">
       <Reveal className="mx-auto mb-8 max-w-6xl px-4 sm:px-6">
-        <h2 className="font-display text-4xl leading-none font-extrabold text-gold sm:text-5xl">Trusted by the Community</h2>
+        <h3 className="display text-4xl font-extrabold text-gold sm:text-5xl">{t(ui.reviewsTitle)}</h3>
         <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
           <Stars value={rating.score} className="size-6" />
           <p className="text-lg">
-            <strong className="text-gold">{rating.score}</strong> on Google from {rating.count} ratings
+            <strong className="text-gold">{num(rating.score)}</strong> {t(ui.onGoogle)} {num(rating.count)} {t(ui.ratings)}
           </p>
           <a href={maps.listing} target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center font-semibold text-cyan underline underline-offset-4">
-            Read them on Google
+            {t(ui.readGoogle)}
           </a>
         </div>
       </Reveal>
 
       {/* Phones: swipe */}
-      <ul tabIndex={0} aria-label="Customer reviews, swipe sideways" className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:hidden">
+      <ul tabIndex={0} aria-label={t(ui.reviewsSwipe)} className="no-scrollbar flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:hidden">
         {reviews.map((r) => (
           <li key={r.name} className="flex w-[84%] max-w-sm shrink-0 snap-start">
             <ReviewCard review={r} className="w-full" />
@@ -90,7 +95,7 @@ export function Reviews() {
 
       <Reveal className="mx-auto mt-6 max-w-6xl px-4 sm:px-6">
         <Card className="flex flex-col gap-4 p-5 md:flex-row md:items-center md:justify-between">
-          <ul className="flex flex-wrap gap-2" aria-label="More happy customers">
+          <ul className="flex flex-wrap gap-2" aria-label={t(ui.moreCustomers)}>
             {moreReviews.names.map((n) => (
               <li key={n} className="flex items-center gap-2 rounded-full border border-cyan/20 py-1 pr-3 pl-1 text-sm font-medium">
                 <Avatar className="size-8">
@@ -102,10 +107,10 @@ export function Reviews() {
           </ul>
           <div>
             <Stars />
-            <p className="mt-1 text-muted">{moreReviews.quotes.map((q) => `“${q}”`).join("  ")}</p>
+            <p lang="en" className="mt-1 text-muted">{moreReviews.quotes.map((q) => `“${q}”`).join("  ")}</p>
           </div>
         </Card>
       </Reveal>
-    </section>
+    </div>
   );
 }

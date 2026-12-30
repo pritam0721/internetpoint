@@ -1,127 +1,114 @@
 "use client";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
-import { ArrowUpRight, Search, X } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { ChevronRight, FileText } from "lucide-react";
 import { Card } from "@/components/ui/card";
+import { HoverCard, HoverCardContent, HoverCardTrigger } from "@/components/ui/hover-card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { useDetail } from "@/components/Detail";
+import { useLang } from "@/components/Language";
 import { SectionHeading } from "@/components/SectionHeading";
-import { WhatsAppIcon } from "@/components/WhatsAppIcon";
-import { allTab, categories, services, waLink, type Service } from "@/data/content";
+import { allTab, categories, services, type Service } from "@/data/content";
+import { ui } from "@/data/ui";
 
 const tabs = [allTab, ...categories];
+// "All Services" follows the order of the category tabs.
+const ordered = categories.flatMap((c) => services.filter((s) => s.category === c.id));
 
-function matches(service: Service, query: string) {
-  const haystack = `${service.name} ${service.keywords ?? ""}`.toLowerCase();
-  return query.toLowerCase().split(/\s+/).filter(Boolean).every((word) => haystack.includes(word));
+function ServiceCard({ service }: { service: Service }) {
+  const { t, num } = useLang();
+  const { openDetail } = useDetail();
+  const [peek, setPeek] = useState(false);
+  const Icon = service.icon;
+
+  return (
+    <HoverCard open={peek} onOpenChange={setPeek} openDelay={450} closeDelay={80}>
+      <HoverCardTrigger asChild>
+        <button
+          type="button"
+          aria-haspopup="dialog"
+          onFocus={(e) => e.preventDefault()}
+          onClick={() => {
+            setPeek(false);
+            openDetail(service.id);
+          }}
+          className="group block size-full cursor-pointer rounded-2xl text-left focus-visible:ring-2 focus-visible:ring-cyan"
+        >
+          <Card className="flex h-full items-center gap-3 p-3.5 transition-[border-color,box-shadow,transform] duration-300 group-hover:-translate-y-0.5 group-hover:border-cyan/70 group-hover:shadow-[0_14px_40px_rgba(0,229,255,0.14)] group-active:scale-[0.99] lg:p-4">
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-cyan/10 text-cyan transition-colors group-hover:bg-cyan group-hover:text-ink">
+              <Icon className="size-5" aria-hidden />
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block leading-snug font-semibold">{t(service.name)}</span>
+              <span className="mt-1 flex items-start gap-1.5 text-sm leading-snug text-muted">
+                <FileText className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span className="line-clamp-2">
+                  {t(service.docs[0])}
+                  {service.docs.length > 1 && ` +${num(service.docs.length - 1)}`}
+                </span>
+              </span>
+            </span>
+            <ChevronRight className="size-5 shrink-0 text-cyan transition-transform group-hover:translate-x-1" aria-hidden />
+            <span className="sr-only">{t(ui.details)}</span>
+          </Card>
+        </button>
+      </HoverCardTrigger>
+      <HoverCardContent>
+        <p className="font-semibold text-cyan">{t(ui.docsTitle)}</p>
+        <ul className="mt-2 list-disc space-y-1 pl-4 marker:text-cyan">
+          {service.docs.map((d) => (
+            <li key={d.en}>{t(d)}</li>
+          ))}
+        </ul>
+      </HoverCardContent>
+    </HoverCard>
+  );
 }
 
 export function Services() {
+  const { t } = useLang();
   const [tab, setTab] = useState<string>("all");
-  const [query, setQuery] = useState("");
-  const tabScroller = useRef<HTMLDivElement>(null);
+  const row = useRef<HTMLDivElement>(null);
 
   // On phones the tab row scrolls sideways, so keep the active tab in view.
   useEffect(() => {
-    const row = tabScroller.current;
-    const active = row?.querySelector<HTMLElement>('[data-state="active"]');
-    if (!row || !active) return;
-    row.scrollBy({ left: active.getBoundingClientRect().left - row.getBoundingClientRect().left - 16, behavior: "smooth" });
+    const el = row.current;
+    const active = el?.querySelector<HTMLElement>('[data-state="active"]');
+    if (el && active) el.scrollBy({ left: active.getBoundingClientRect().left - el.getBoundingClientRect().left - 16, behavior: "smooth" });
   }, [tab]);
 
-  useEffect(() => {
-    const onCategory = (e: Event) => {
-      setQuery("");
-      setTab((e as CustomEvent<string>).detail);
-    };
-    window.addEventListener("ip:category", onCategory);
-    return () => window.removeEventListener("ip:category", onCategory);
-  }, []);
-
-  const visible = useMemo(
-    () => services.filter((s) => (tab === "all" || s.category === tab) && matches(s, query)),
-    [tab, query],
-  );
+  const visible = tab === "all" ? ordered : ordered.filter((s) => s.category === tab);
 
   return (
-    <section id="services" className="section">
-      <SectionHeading title="Our Services" text="Find what you need, then tap Inquire to ask us on WhatsApp." />
-
-      <div className="relative mb-4 max-w-xl">
-        <Search className="pointer-events-none absolute top-1/2 left-4 size-5 -translate-y-1/2 text-cyan" aria-hidden />
-        <input
-          type="search"
-          value={query}
-          onChange={(e) => {
-            setQuery(e.target.value);
-            // Search everything, so a result is never hidden behind the wrong tab.
-            if (e.target.value) setTab("all");
-          }}
-          placeholder="Filter services..."
-          aria-label="Filter services"
-          className="h-13 w-full rounded-full border border-cyan/25 bg-surface pr-12 pl-12 text-base outline-none placeholder:text-muted focus:border-cyan focus:shadow-[0_0_20px_rgba(0,229,255,0.25)] [&::-webkit-search-cancel-button]:hidden"
-        />
-        {query && (
-          <button onClick={() => setQuery("")} aria-label="Clear search" className="absolute top-1/2 right-1 grid size-11 -translate-y-1/2 cursor-pointer place-items-center rounded-full text-muted hover:text-white">
-            <X className="size-5" aria-hidden />
-          </button>
-        )}
-      </div>
-
+    <section id="service" className="section">
+      <SectionHeading title={t(ui.serviceTitle)} text={t(ui.serviceText)} />
       <Tabs value={tab} onValueChange={setTab}>
-        <div ref={tabScroller} className="no-scrollbar -mx-4 mb-6 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-0">
-          <TabsList aria-label="Service categories" className="w-max lg:w-auto lg:flex-wrap">
+        <div ref={row} className="no-scrollbar -mx-4 mb-6 overflow-x-auto px-4 py-1 lg:mx-0 lg:px-0">
+          <TabsList aria-label={t(ui.categories)} className="w-max lg:w-auto lg:flex-wrap">
             {tabs.map(({ id, label, icon: Icon }) => (
               <TabsTrigger key={id} value={id}>
-                <Icon aria-hidden /> {label}
+                <Icon aria-hidden /> {t(label)}
               </TabsTrigger>
             ))}
           </TabsList>
         </div>
-
-        <p className="sr-only" role="status">{visible.length} services shown</p>
-
         <TabsContent value={tab} className="rounded-2xl outline-none focus-visible:ring-2 focus-visible:ring-cyan">
           <AnimatePresence mode="wait" initial={false}>
             <motion.ul key={tab} exit={{ opacity: 0 }} transition={{ duration: 0.12 }} className="grid grid-cols-1 gap-3 md:grid-cols-2 lg:grid-cols-3">
-              {visible.map(({ name, icon: Icon }, i) => (
+              {visible.map((service, i) => (
                 <motion.li
-                  key={name}
+                  key={service.id}
                   initial={{ opacity: 0, y: 14 }}
                   whileInView={{ opacity: 1, y: 0 }}
                   viewport={{ once: true, amount: 0.2 }}
                   transition={{ duration: 0.3, delay: Math.min(i, 8) * 0.04 }}
+                  className="min-w-0"
                 >
-                  <Card className="flex h-full items-center gap-3 p-3 transition-[border-color,box-shadow] hover:border-cyan/70 hover:shadow-[0_0_24px_rgba(0,229,255,0.18)] lg:p-4">
-                    <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-cyan/10 text-cyan">
-                      <Icon className="size-5" aria-hidden />
-                    </span>
-                    <h3 className="min-w-0 flex-1 text-base leading-snug font-semibold">{name}</h3>
-                    <a
-                      href={waLink(name)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Inquire about ${name} on WhatsApp`}
-                      className="inline-flex min-h-11 shrink-0 items-center gap-1 rounded-full px-2 text-sm font-semibold text-cyan hover:bg-cyan/10 focus-visible:ring-2 focus-visible:ring-cyan"
-                    >
-                      Inquire <ArrowUpRight className="size-4" aria-hidden />
-                    </a>
-                  </Card>
+                  <ServiceCard service={service} />
                 </motion.li>
               ))}
             </motion.ul>
           </AnimatePresence>
-
-          {visible.length === 0 && (
-            <Card className="p-6 text-center">
-              <p className="mb-4 text-lg">Nothing matches “{query}”. Ask us, we may still be able to help.</p>
-              <Button asChild>
-                <a href={waLink(query)} target="_blank" rel="noopener noreferrer">
-                  <WhatsAppIcon /> Ask on WhatsApp
-                </a>
-              </Button>
-            </Card>
-          )}
         </TabsContent>
       </Tabs>
     </section>

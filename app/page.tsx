@@ -1,24 +1,26 @@
-import { ContactFooter } from "@/components/ContactFooter";
+import { About } from "@/components/About";
+import { Contact } from "@/components/Contact";
 import { Hero } from "@/components/Hero";
-import { MobileActionBar } from "@/components/MobileActionBar";
-import { MotionProvider } from "@/components/Motion";
-import { Navbar } from "@/components/Navbar";
-import { Reviews } from "@/components/Reviews";
+import { InquiryForm } from "@/components/InquiryForm";
+import { Products } from "@/components/Products";
 import { Services } from "@/components/Services";
-import { WhyChooseUs } from "@/components/WhyChooseUs";
+import { Updates } from "@/components/Updates";
+import { getUpdates } from "@/lib/updates";
 
-export default function Home() {
+// Rebuilt at most every 5 minutes, and at once when the admin API changes something.
+export const revalidate = 300;
+
+export default async function Home() {
+  const updates = await getUpdates();
   return (
-    <MotionProvider>
-      <Navbar />
-      <main>
-        <Hero />
-        <Services />
-        <Reviews />
-        <WhyChooseUs />
-        <ContactFooter />
-      </main>
-      <MobileActionBar />
-    </MotionProvider>
+    <>
+      <Hero news={updates.filter((u) => u.ticker)} />
+      <Services />
+      <Products />
+      <About />
+      <Updates items={updates} />
+      <InquiryForm />
+      <Contact />
+    </>
   );
 }
